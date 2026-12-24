@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -17,6 +18,9 @@
         type="image/png"
         href="./icons/icon-192.png">
 
+  <link rel="apple-touch-icon"
+        href="./icons/icon-192.png">
+
   <title>INVISTA</title>
 
   <style>
@@ -27,6 +31,7 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: Arial, sans-serif;
       background: #f4f7fb;
       color: #082b57;
@@ -65,6 +70,9 @@
     }
 
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: none;
       border-radius: 8px;
       padding: 10px 14px;
@@ -72,6 +80,7 @@
       font-size: 14px;
       text-decoration: none;
       text-align: center;
+      font-weight: bold;
     }
 
     .btn-primary {
@@ -85,20 +94,61 @@
     }
 
     .app-container {
-      height: calc(100dvh - 66px);
+      min-height: calc(100dvh - 66px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
     }
 
-    .app-frame {
+    .welcome {
       width: 100%;
-      height: 100%;
-      border: none;
+      max-width: 420px;
+      text-align: center;
+      padding: 36px 24px;
       background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(8, 43, 87, 0.08);
+    }
+
+    .welcome h2 {
+      margin-top: 0;
+      font-size: 24px;
+      color: #082b57;
+    }
+
+    .welcome p {
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .btn-acessar {
+      display: inline-block;
+      min-width: 190px;
+      padding: 14px 22px;
+      font-size: 16px;
+    }
+
+    .security-note {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #94a3b8;
     }
 
     @media (max-width: 600px) {
 
       .app-header {
         padding: 10px;
+      }
+
+      .app-logo {
+        gap: 6px;
+      }
+
+      .app-logo img {
+        width: 36px;
+        height: 36px;
       }
 
       .app-logo h1 {
@@ -108,6 +158,14 @@
       .btn {
         padding: 8px 10px;
         font-size: 12px;
+      }
+
+      .welcome {
+        padding: 28px 18px;
+      }
+
+      .welcome h2 {
+        font-size: 21px;
       }
 
     }
@@ -148,11 +206,27 @@
 
   <main class="app-container">
 
-    <iframe
-      id="app-frame"
-      class="app-frame"
-      title="Aplicação INVISTA">
-    </iframe>
+    <section class="welcome">
+
+      <h2>Seus investimentos em um só lugar</h2>
+
+      <p>
+        Acesse sua carteira de investimentos
+        com praticidade e segurança.
+      </p>
+
+      <a id="btn-acessar"
+         class="btn btn-primary btn-acessar"
+         target="_blank"
+         rel="noopener noreferrer">
+        Acessar INVISTA
+      </a>
+
+      <div class="security-note">
+        Acesso protegido pela autenticação do Google.
+      </div>
+
+    </section>
 
   </main>
 
@@ -162,23 +236,27 @@
     // CONFIGURAÇÃO DA APLICAÇÃO
     // =====================================================
 
-    const URL_APLICACAO = "https://script.google.com/macros/s/AKfycbyxLABQkVDktDT09NBqBkiVEjJ_9Eogk_d6-MpviOQOXEUAXTcC8I0D4iNBEiU5ULBnnQ/exec";
+    const URL_APLICACAO =
+      "https://script.google.com/macros/s/AKfycbyxLABQkVDktDT09NBqBkiVEjJ_9Eogk_d6-MpviOQOXEUAXTcC8I0D4iNBEiU5ULBnnQ/exec";
 
-    const appFrame = document.getElementById("app-frame");
+    const btnAbrir =
+      document.getElementById("btn-abrir");
 
-    const btnAbrir = document.getElementById("btn-abrir");
+    const btnAcessar =
+      document.getElementById("btn-acessar");
 
-    const btnInstalar = document.getElementById("btn-instalar");
+    const btnInstalar =
+      document.getElementById("btn-instalar");
 
     let eventoInstalacao = null;
 
     // =====================================================
-    // CARREGAR APLICAÇÃO
+    // CONFIGURAR ACESSO DIRETO
     // =====================================================
 
-    appFrame.src = URL_APLICACAO;
-
     btnAbrir.href = URL_APLICACAO;
+
+    btnAcessar.href = URL_APLICACAO;
 
     // =====================================================
     // REGISTRAR SERVICE WORKER
@@ -198,7 +276,10 @@
 
         } catch (erro) {
 
-          console.error("Erro no Service Worker:", erro);
+          console.error(
+            "Erro no Service Worker:",
+            erro
+          );
 
         }
 

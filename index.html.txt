@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#082b57">
+
+  <meta name="description"
+        content="INVISTA - Controle seus investimentos">
+
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="icon"
+        type="image/png"
+        href="./icons/icon-192.png">
+
+  <title>INVISTA</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #082b57;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #082b57;
+      color: #ffffff;
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-logo img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .app-logo h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .app-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: #22c55e;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #082b57;
+    }
+
+    .app-container {
+      height: calc(100dvh - 66px);
+    }
+
+    .app-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+
+      .app-header {
+        padding: 10px;
+      }
+
+      .app-logo h1 {
+        font-size: 16px;
+      }
+
+      .btn {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <header class="app-header">
+
+    <div class="app-logo">
+
+      <img src="./icons/header.png" alt="INVISTA">
+
+      <h1>INVISTA</h1>
+
+    </div>
+
+    <div class="app-actions">
+
+      <button id="btn-instalar"
+              class="btn btn-primary"
+              hidden>
+        Instalar
+      </button>
+
+      <a id="btn-abrir"
+         class="btn btn-secondary"
+         target="_blank"
+         rel="noopener noreferrer">
+        Abrir
+      </a>
+
+    </div>
+
+  </header>
+
+  <main class="app-container">
+
+    <iframe
+      id="app-frame"
+      class="app-frame"
+      title="Aplicação INVISTA">
+    </iframe>
+
+  </main>
+
+  <script>
+
+    // =====================================================
+    // CONFIGURAÇÃO DA APLICAÇÃO
+    // =====================================================
+
+    const URL_APLICACAO = "https://script.google.com/macros/s/AKfycbyxLABQkVDktDT09NBqBkiVEjJ_9Eogk_d6-MpviOQOXEUAXTcC8I0D4iNBEiU5ULBnnQ/exec";
+
+    const appFrame = document.getElementById("app-frame");
+
+    const btnAbrir = document.getElementById("btn-abrir");
+
+    const btnInstalar = document.getElementById("btn-instalar");
+
+    let eventoInstalacao = null;
+
+    // =====================================================
+    // CARREGAR APLICAÇÃO
+    // =====================================================
+
+    appFrame.src = URL_APLICACAO;
+
+    btnAbrir.href = URL_APLICACAO;
+
+    // =====================================================
+    // REGISTRAR SERVICE WORKER
+    // =====================================================
+
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener("load", async function () {
+
+        try {
+
+          await navigator.serviceWorker.register(
+            "./service-worker.js"
+          );
+
+          console.log("Service Worker registrado.");
+
+        } catch (erro) {
+
+          console.error("Erro no Service Worker:", erro);
+
+        }
+
+      });
+
+    }
+
+    // =====================================================
+    // INSTALAÇÃO DO APLICATIVO
+    // =====================================================
+
+    window.addEventListener(
+      "beforeinstallprompt",
+      function (evento) {
+
+        evento.preventDefault();
+
+        eventoInstalacao = evento;
+
+        btnInstalar.hidden = false;
+
+      }
+    );
+
+    btnInstalar.addEventListener(
+      "click",
+      async function () {
+
+        if (!eventoInstalacao) {
+          return;
+        }
+
+        await eventoInstalacao.prompt();
+
+        await eventoInstalacao.userChoice;
+
+        eventoInstalacao = null;
+
+        btnInstalar.hidden = true;
+
+      }
+    );
+
+    window.addEventListener(
+      "appinstalled",
+      function () {
+
+        btnInstalar.hidden = true;
+
+        console.log("INVISTA instalado.");
+
+      }
+    );
+
+  </script>
+
+</body>
+</html>
